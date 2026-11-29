@@ -16,9 +16,7 @@ The Chiemsee is a popular tourist destination, especially in the summer months. 
 
 ## Here are some of the things you can do in Chiemsee
 * **Visit the Herrenchiemsee Palace**: This rococo palace was built by King Ludwig II of Bavaria and is a replica of the Palace of Versailles in France. 
-![ Herrenchiemsee Palace, Chiemsee ](https://lh3.googleusercontent.com/bip/APOwr83aDMQix9j4E7ao-klkA44j21r9ezNFMpnQv0v4q1OLJnnMa9HFIyVqON8k9vD_icWMaqahNvDE51Plj2dl4Ke1hEAGWD1cmaOcrgZHJl5T6nV-50Odf2BKPY9kWSBNg9ZCdWF7pELFx_b3z6O-ZBGyDVlfHA=w250-h200-p)
 * **Explore the Frauenchiemsee Monastery**: This Benedictine monastery was founded in the 7th century and is one of the oldest monasteries in Bavaria.  
-![ Frauenchiemsee Monastery, Chiemsee  ](https://lh3.googleusercontent.com/bip/APOwr83aDMQix9j4E7ao-klkA44j21r9ezNFMpnQv0v4q1OLJnnMa9HFIyVqON8k9vD_icWMaqahNvDE51Plj2dl4Ke1hEAGWD1cmaOcrgZHJl5T6nV-50Odf2BKPY9kWSBNg9ZCdWF7pELFx_b3z6O-ZBGyDVlfHA=w250-h200-p)
 * **Take a boat tour of the lake**: There are several boat tours available that offer stunning views of the lake and its islands.
 * **Go swimming, boating, or fishing**: The Chiemsee is a popular spot for water sports.
 * **Hike in the surrounding mountains**: There are several hiking trails in the surrounding mountains, which offer stunning views of the lake.

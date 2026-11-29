@@ -1,0 +1,283 @@
+{{- /* "Listen to this article" player.
+     - If a narration exists (.Params.audio, or static/audio/<lang>/<slug>.mp3),
+       the player streams that file.
+     - Otherwise the article is read aloud with the Web Speech API.
+     - Disable per page with `hideListen: true` in front matter. */ -}}
+{{- if not (or .Params.hideListen .Site.Params.hideListen) -}}
+  {{- $audio := .Params.audio | default "" -}}
+  {{- with .File -}}
+    {{- if not $audio -}}
+      {{- $rel := printf "audio/%s/%s.mp3" $.Lang .ContentBaseName -}}
+      {{- if fileExists (printf "static/%s" $rel) -}}
+        {{- $audio = $rel | relURL -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if and $audio (not (or (hasPrefix $audio "http://") (hasPrefix $audio "https://") (hasPrefix $audio "/"))) -}}
+    {{- $audio = $audio | relURL -}}
+  {{- end -}}
+  {{- $minutes := math.Max 1 .ReadingTime -}}
+  {{- $estimate := i18n "listenEstimate" (dict "minutes" $minutes) -}}
+
+  <style>
+    #listen-player {
+      --lp-accent: #2563eb;
+      --lp-bg: #ffffff;
+      --lp-border: #e6e8eb;
+      --lp-fg: #111827;
+      --lp-muted: #6b7280;
+      --lp-track: #e5e7eb;
+      --lp-progress: 0%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin: 1.5rem 0 2rem;
+      padding: 0.75rem 0.9rem;
+      background: var(--lp-bg);
+      border: 1px solid var(--lp-border);
+      border-radius: 0.9rem;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.05), 0 10px 26px -20px rgba(17, 24, 39, 0.35);
+      color: var(--lp-fg);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 400;
+      line-height: 1.35;
+      letter-spacing: 0;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .dark #listen-player {
+      --lp-accent: #60a5fa;
+      --lp-bg: #1f2937;
+      --lp-border: #374151;
+      --lp-fg: #f3f4f6;
+      --lp-muted: #9ca3af;
+      --lp-track: #4b5563;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 26px -20px rgba(0, 0, 0, 0.8);
+    }
+
+    #listen-player .lp-toggle {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: var(--lp-accent);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 6px 16px -8px rgba(37, 99, 235, 0.9);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    #listen-player .lp-toggle:hover { transform: scale(1.05); filter: brightness(1.06); }
+    #listen-player .lp-toggle:active { transform: scale(0.96); }
+    #listen-player .lp-toggle:focus-visible {
+      outline: 2px solid var(--lp-accent);
+      outline-offset: 3px;
+    }
+    #listen-player .lp-toggle svg { width: 1.15rem; height: 1.15rem; display: block; }
+    /* Must come after the rule above: both selectors have the same weight. */
+    #listen-player .lp-toggle svg[hidden] { display: none; }
+
+    #listen-player .lp-main { flex: 1 1 auto; min-width: 0; }
+
+    #listen-player .lp-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    #listen-player .lp-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+      font-weight: 500;
+      color: var(--lp-fg);
+    }
+    #listen-player .lp-label > span:last-child {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    #listen-player .lp-time {
+      flex: none;
+      font-size: 0.78rem;
+      font-weight: 400;
+      color: var(--lp-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    #listen-player .lp-eq {
+      display: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: 0.8rem;
+      flex: none;
+      color: var(--lp-accent);
+    }
+    #listen-player.is-playing .lp-eq { display: inline-flex; }
+    #listen-player .lp-eq i {
+      width: 2px;
+      height: 30%;
+      border-radius: 1px;
+      background: currentColor;
+      animation: lp-eq 0.9s ease-in-out infinite;
+    }
+    #listen-player .lp-eq i:nth-child(2) { animation-delay: 0.18s; }
+    #listen-player .lp-eq i:nth-child(3) { animation-delay: 0.36s; }
+    #listen-player .lp-eq i:nth-child(4) { animation-delay: 0.54s; }
+    @keyframes lp-eq {
+      0%, 100% { height: 25%; }
+      50% { height: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #listen-player .lp-eq i { animation: none; height: 60%; }
+      #listen-player .lp-toggle { transition: none; }
+    }
+
+    #listen-player .lp-range {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      width: 100%;
+      height: 1rem;
+      margin: 0.15rem 0 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    #listen-player .lp-range::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 99px;
+      background: linear-gradient(
+        to right,
+        var(--lp-accent) var(--lp-progress),
+        var(--lp-track) var(--lp-progress)
+      );
+    }
+    #listen-player .lp-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 11px;
+      height: 11px;
+      margin-top: -3.5px;
+      border: 2px solid var(--lp-bg);
+      border-radius: 50%;
+      background: var(--lp-accent);
+      box-shadow: 0 0 0 1px var(--lp-accent);
+      transition: transform 0.15s ease;
+    }
+    #listen-player .lp-range:hover::-webkit-slider-thumb { transform: scale(1.2); }
+    #listen-player .lp-range::-moz-range-track {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--lp-track);
+    }
+    #listen-player .lp-range::-moz-range-progress {
+      height: 4px;
+      border-radius: 99px;
+      background: var(--lp-accent);
+    }
+    #listen-player .lp-range::-moz-range-thumb {
+      width: 9px;
+      height: 9px;
+      border: 2px solid var(--lp-accent);
+      border-radius: 50%;
+      background: var(--lp-bg);
+    }
+    #listen-player .lp-range:focus-visible {
+      outline: 2px solid var(--lp-accent);
+      outline-offset: 4px;
+      border-radius: 99px;
+    }
+
+    #listen-player .lp-speed {
+      flex: none;
+      min-width: 2.7rem;
+      padding: 0.3rem 0.4rem;
+      border: 1px solid var(--lp-border);
+      border-radius: 0.55rem;
+      background: transparent;
+      color: var(--lp-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    #listen-player .lp-speed:hover {
+      color: var(--lp-fg);
+      border-color: var(--lp-muted);
+    }
+    #listen-player .lp-speed:focus-visible {
+      outline: 2px solid var(--lp-accent);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 380px) {
+      #listen-player { gap: 0.65rem; padding: 0.65rem 0.7rem; }
+      #listen-player .lp-time { display: none; }
+    }
+
+    /* Subtle highlight on the block currently being read */
+    .post-content .lp-reading {
+      background-color: rgba(37, 99, 235, 0.07);
+      box-shadow: inset 2px 0 0 rgba(37, 99, 235, 0.55);
+      border-radius: 0.25rem;
+      transition: background-color 0.4s ease, box-shadow 0.4s ease;
+    }
+    .dark .post-content .lp-reading {
+      background-color: rgba(96, 165, 250, 0.1);
+      box-shadow: inset 2px 0 0 rgba(96, 165, 250, 0.6);
+    }
+  </style>
+
+  <div id="listen-player" data-listen
+    data-audio="{{ $audio }}"
+    data-lang="{{ .Lang }}"
+    data-minutes="{{ $minutes }}"
+    data-label-idle="{{ i18n "listenLabel" }}"
+    data-label-playing="{{ i18n "listenPlaying" }}"
+    data-label-paused="{{ i18n "listenPaused" }}"
+    data-label-play="{{ i18n "listenPlayAria" }}"
+    data-label-pause="{{ i18n "listenPauseAria" }}"
+    data-label-unsupported="{{ i18n "listenUnsupported" }}"
+    data-time-idle="{{ $estimate }}">
+    <button class="lp-toggle" type="button" data-listen-toggle
+      aria-label="{{ i18n "listenPlayAria" }}" title="{{ i18n "listenPlayAria" }}">
+      <svg data-icon-play viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.8-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14z" />
+      </svg>
+      <svg data-icon-pause viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+        <rect x="6.4" y="4.8" width="3.8" height="14.4" rx="1.3" />
+        <rect x="13.8" y="4.8" width="3.8" height="14.4" rx="1.3" />
+      </svg>
+    </button>
+
+    <div class="lp-main">
+      <div class="lp-row">
+        <span class="lp-label">
+          <span class="lp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span data-listen-status>{{ i18n "listenLabel" }}</span>
+        </span>
+        <span class="lp-time" data-listen-time>{{ $estimate }}</span>
+      </div>
+      <input class="lp-range" data-listen-range type="range" min="0" max="1000" step="1" value="0"
+        aria-label="{{ i18n "listenProgress" }}" />
+    </div>
+
+    <button class="lp-speed" type="button" data-listen-speed
+      aria-label="{{ i18n "listenSpeed" }}" title="{{ i18n "listenSpeed" }}">1&times;</button>
+  </div>
+
+  <noscript><style>#listen-player { display: none; }</style></noscript>
+
+  <script src="{{ "js/listen.js" | relURL }}" defer></script>
+{{- end -}}

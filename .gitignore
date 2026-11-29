@@ -19,3 +19,7 @@ package.json
 
 # Hugo generated assets
 resources/_gen/
+
+# TTS scratch files
+static/audio/**/*.raw.mp3
+__pycache__/
