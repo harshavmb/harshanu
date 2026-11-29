@@ -24,6 +24,26 @@
 - id: words
   translation: "words"
 
+# Listen player
+- id: listenLabel
+  translation: "Listen to this article"
+- id: listenPlaying
+  translation: "Reading aloud"
+- id: listenPaused
+  translation: "Paused"
+- id: listenPlayAria
+  translation: "Listen to this article"
+- id: listenPauseAria
+  translation: "Pause"
+- id: listenProgress
+  translation: "Playback position"
+- id: listenSpeed
+  translation: "Playback speed"
+- id: listenEstimate
+  translation: "~{{ .minutes }} min"
+- id: listenUnsupported
+  translation: "Audio playback is not available in this browser."
+
 
 # 404 page
 - id: pageNotFound

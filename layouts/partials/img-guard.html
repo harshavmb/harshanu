@@ -1,0 +1,33 @@
+{{- /* Broken images must never render as a browser "broken image" icon with alt
+       text spilling into the layout. Any <img> in the page that fails to load is
+       hidden (and its wrapper paragraph collapsed when the image was the only
+       content), with a console warning for the author. */ -}}
+<script>
+  (function () {
+    function drop(img) {
+      if (!img || img.getAttribute("data-img-broken")) return;
+      img.setAttribute("data-img-broken", "1");
+      // A paragraph that only wrapped this image would leave an empty gap.
+      var p = img.closest("p");
+      var onlyImage = p && p.children.length === 1 && !p.textContent.trim();
+      (onlyImage ? p : img).style.display = "none";
+      if (window.console) {
+        console.warn("[img] failed to load:", img.currentSrc || img.src);
+      }
+    }
+
+    // "error" does not bubble, so delegate in the capture phase: this also
+    // covers images inserted after load.
+    document.addEventListener("error", function (event) {
+      var target = event.target;
+      if (target && target.tagName === "IMG" && target.closest("main")) {
+        drop(target);
+      }
+    }, true);
+
+    // Images that already failed before this script ran.
+    Array.prototype.forEach.call(document.querySelectorAll("main img"), function (img) {
+      if (img.complete && img.naturalWidth === 0) drop(img);
+    });
+  })();
+</script>

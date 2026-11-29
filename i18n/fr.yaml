@@ -24,6 +24,26 @@
 - id: words
   translation: "mots"
 
+# Listen player
+- id: listenLabel
+  translation: "Écouter cet article"
+- id: listenPlaying
+  translation: "Lecture en cours"
+- id: listenPaused
+  translation: "En pause"
+- id: listenPlayAria
+  translation: "Écouter cet article"
+- id: listenPauseAria
+  translation: "Pause"
+- id: listenProgress
+  translation: "Position de lecture"
+- id: listenSpeed
+  translation: "Vitesse de lecture"
+- id: listenEstimate
+  translation: "~{{ .minutes }} min"
+- id: listenUnsupported
+  translation: "La lecture audio n'est pas prise en charge par ce navigateur."
+
 # Date
 - id: January
   translation: "Janvier"
