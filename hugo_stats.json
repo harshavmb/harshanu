@@ -61,7 +61,6 @@
     "classes": [
       "absolute",
       "active",
-      "aligncenter",
       "bg-blue-100",
       "bg-blue-600",
       "bg-gray-100",
@@ -446,6 +445,7 @@
       "what-the-community-suggested",
       "what-this-is-not",
       "what-you-should-do-instead",
+      "whats-inside-the-block",
       "where-ccc-falls-short",
       "where-ccc-succeeds",
       "why-cant-ansible-mask-all-secrets-from-the-logs",

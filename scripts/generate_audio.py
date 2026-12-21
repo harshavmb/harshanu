@@ -50,9 +50,14 @@ def strip_front_matter(text: str) -> str:
 def html_to_text(md: str) -> str:
     text = md
 
-    # Code blocks and inline code are not narrated.
+    # Code blocks are not narrated; short inline code (identifiers, flags) is.
     text = re.sub(r"```.*?```", " ", text, flags=re.S)
-    text = re.sub(r"`[^`]*`", " ", text)
+    text = re.sub(
+        r"`([^`]*)`",
+        lambda m: m.group(1).replace("_", " ") if len(m.group(1)) <= 32 else " ",
+        text,
+    )
+    text = re.sub(r"<code[^>]*>[^<]{33,}</code>", " ", text)
 
     # Hugo shortcodes, HTML comments and raw tags.
     text = re.sub(r"\{\{[<%].*?[>%]\}\}", " ", text, flags=re.S)
